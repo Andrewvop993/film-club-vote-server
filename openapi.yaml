@@ -1,0 +1,194 @@
+openapi: 3.0.3
+info:
+  title: Film Club Vote API
+  description: Анонимное рейтинговое голосование за фильмы в киноклубе
+  version: 1.0.0
+servers:
+  - url: http://localhost:8005
+paths:
+  /sessions:
+    get:
+      tags: [sessions]
+      summary: Список сессий
+      responses:
+        '200':
+          description: Массив сессий
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Session'
+    post:
+      tags: [sessions]
+      summary: Создать сессию
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title:
+                  type: string
+      responses:
+        '201':
+          description: Сессия создана
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+  /sessions/{id}:
+    get:
+      tags: [sessions]
+      summary: Состояние сессии
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Данные сессии
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '404':
+          description: Сессия не найдена
+  /sessions/{id}/films:
+    post:
+      tags: [films]
+      summary: Добавить фильм в сессию
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title:
+                  type: string
+                year:
+                  type: integer
+      responses:
+        '201':
+          description: Фильм добавлен, возвращена сессия
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '409':
+          description: Сессия закрыта
+  /sessions/{id}/films/{filmId}/rate:
+    post:
+      tags: [votes]
+      summary: Поставить анонимную оценку фильму (1–5)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: filmId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [voterId, value]
+              properties:
+                voterId:
+                  type: string
+                value:
+                  type: integer
+                  minimum: 1
+                  maximum: 10
+      responses:
+        '200':
+          description: Оценка принята
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '400':
+          description: Неверная оценка или voterId
+        '409':
+          description: Сессия закрыта
+  /sessions/{id}/close:
+    post:
+      tags: [sessions]
+      summary: Закрыть сессию и определить победителя
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Сессия закрыта
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '409':
+          description: Сессия уже закрыта
+  /sessions/{id}/results:
+    get:
+      tags: [sessions]
+      summary: Результаты закрытой сессии
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Результаты
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sessionId: { type: integer }
+                  winnerId: { type: integer, nullable: true }
+                  winnerTitle: { type: string, nullable: true }
+                  films:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Film'
+        '409':
+          description: Сессия ещё не закрыта
+components:
+  schemas:
+    Film:
+      type: object
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        year: { type: integer, nullable: true }
+        averageRating: { type: number }
+        ratingCount: { type: integer }
+    Session:
+      type: object
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        status: { type: string, enum: [open, closed] }
+        createdAt: { type: string, format: date-time }
+        closedAt: { type: string, format: date-time, nullable: true }
+        winnerId: { type: integer, nullable: true }
+        films:
+          type: array
+          items:
+            $ref: '#/components/schemas/Film'
