@@ -15,6 +15,8 @@ export default [
                 console: 'readonly',
                 setTimeout: 'readonly',
                 URL: 'readonly',
+                alert: 'readonly',    // <-- Добавили
+                crypto: 'readonly',   // <-- Добавили
             },
         },
         rules: {
