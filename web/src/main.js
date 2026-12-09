@@ -34,7 +34,8 @@ function showModal(title, contentHtml, onConfirm, confirmText = 'Сохрани�
 
 // --- Экраны ---
 function renderConnectScreen(error = '') {
-    const defaultUrl = getServerUrl() || 'http://localhost:8005';
+    const savedUrl = getServerUrl();
+    const defaultUrl = savedUrl && savedUrl.startsWith('http') ? savedUrl : 'http://localhost:8005';
 
     app.innerHTML = `
     <div class="container" style="max-width: 500px; margin-top: 10vh;">
@@ -239,9 +240,5 @@ async function renderSession(sessionId) {
     }
 }
 
-// Точка входа
-if (getServerUrl()) {
-    renderApp();
-} else {
-    renderConnectScreen();
-}
+// Точка входа: всегда показываем экран подключения при загрузке
+renderConnectScreen();
