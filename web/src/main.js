@@ -4,37 +4,44 @@ import { api } from './api.js';
 
 const app = document.getElementById('app');
 
-// --- Модальное окно ---
-function showConfirm(message, onConfirm) {
+// --- Модальные окна ---
+function showModal(title, contentHtml, onConfirm, confirmText = 'Сохранить') {
     const overlay = document.createElement('div');
     overlay.className = 'modal-overlay';
     overlay.innerHTML = `
     <div class="modal">
-      <h3>Подтверждение</h3>
-      <p>${message}</p>
+      <h3>${title}</h3>
+      <div>${contentHtml}</div>
       <div class="modal-actions">
         <button class="secondary" id="modal-cancel">Отмена</button>
-        <button class="danger" id="modal-ok">Завершить</button>
+        ${onConfirm ? `<button id="modal-ok">${confirmText}</button>` : ''}
       </div>
     </div>
   `;
     document.body.appendChild(overlay);
 
-    document.getElementById('modal-cancel').onclick = () => overlay.remove();
-    document.getElementById('modal-ok').onclick = () => {
-        overlay.remove();
-        onConfirm();
-    };
+    if (document.getElementById('modal-cancel')) {
+        document.getElementById('modal-cancel').onclick = () => overlay.remove();
+    }
+
+    if (onConfirm) {
+        document.getElementById('modal-ok').onclick = () => {
+            const result = onConfirm();
+            if (result !== false) overlay.remove();
+        };
+    }
 }
 
 // --- Экраны ---
 function renderConnectScreen(error = '') {
+    const defaultUrl = getServerUrl() || 'http://localhost:8005';
+
     app.innerHTML = `
     <div class="container" style="max-width: 500px; margin-top: 10vh;">
       <h1 style="text-align: center; margin-bottom: 2rem;">Киноклуб</h1>
       <div class="card">
         <p>Введите адрес сервера для подключения:</p>
-        <input type="text" id="server-url" placeholder="http://localhost:8005" value="${getServerUrl() || 'http://localhost:8005'}" />
+        <input type="text" id="server-url" placeholder="http://localhost:8005" value="${defaultUrl}" />
         <button id="connect-btn" style="width: 100%;">Подключить</button>
         ${error ? `<p class="error" style="text-align: center;">${error}</p>` : ''}
       </div>
@@ -217,15 +224,14 @@ async function renderSession(sessionId) {
             });
 
             document.getElementById('close-session-btn').addEventListener('click', () => {
-                // Вызываем наше кастомное модальное окно вместо confirm()
-                showConfirm('Вы уверены, что хотите завершить голосование? Изменить оценки будет нельзя.', async () => {
+                showModal('Завершение голосования', 'Вы уверены, что хотите завершить голосование? Изменить оценки будет нельзя.', async () => {
                     try {
                         await api.closeSession(sessionId);
                         renderSession(sessionId);
                     } catch (err) {
                         alert(err.message);
                     }
-                });
+                }, 'Завершить');
             });
         }
     } catch (e) {
@@ -233,6 +239,7 @@ async function renderSession(sessionId) {
     }
 }
 
+// Точка входа
 if (getServerUrl()) {
     renderApp();
 } else {

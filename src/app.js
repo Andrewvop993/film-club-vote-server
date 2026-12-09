@@ -53,6 +53,7 @@ export function buildApp({ store = createStore() } = {}) {
     app.register(sessionsRoutes);
     app.register(filmsRoutes);
     app.register(votesRoutes);
+    app.register(cors, { origin: true });
 
     return app;
 }

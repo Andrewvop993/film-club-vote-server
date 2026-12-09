@@ -12,7 +12,6 @@ export function setServerUrl(url) {
 export function getVoterId() {
     let id = localStorage.getItem(VOTER_KEY);
     if (!id) {
-        // Генерируем простой UUID, если его еще нет
         id = crypto.randomUUID();
         localStorage.setItem(VOTER_KEY, id);
     }
