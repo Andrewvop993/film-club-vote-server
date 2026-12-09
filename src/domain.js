@@ -10,7 +10,7 @@ export function ratingCount(film) {
 }
 
 export function pickWinner(films) {
-    if (!films.length) return null;
+    if (!films || films.length === 0) return null;
     return [...films].sort((a, b) => {
         const avgDiff = averageRating(b) - averageRating(a);
         if (avgDiff !== 0) return avgDiff;

@@ -19,9 +19,25 @@ jobs:
         with:
           node-version: 22
           cache: 'npm'
-      - run: npm ci
-      - run: npm test
-      - run: npm run lint
+      
+      # Тесты сервера
+      - name: Install server deps
+        run: npm ci
+      - name: Test server
+        run: npm test
+      - name: Lint server
+        run: npm run lint
+
+      # Тесты фронтенда
+      - name: Install web deps
+        working-directory: ./web
+        run: npm ci
+      - name: Test web
+        working-directory: ./web
+        run: npm test
+      - name: Lint web
+        working-directory: ./web
+        run: npm run lint
 
   build-and-push:
     needs: test
@@ -41,7 +57,7 @@ jobs:
           push: true
           tags: ghcr.io/andrewvop993/film-club-vote-server:latest
 
-  deploy-docs:
+  deploy-pages:
     needs: test
     runs-on: ubuntu-latest
     environment:
@@ -49,12 +65,30 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      
+      # Собираем фронтенд
+      - name: Install web deps
+        working-directory: ./web
+        run: npm ci
+      - name: Build web
+        working-directory: ./web
+        run: npm run build
+
+      # Копируем документацию внутрь сборки фронтенда (в папку docs)
+      - name: Copy docs to dist
+        run: |
+          mkdir -p web/dist/docs
+          cp public/docs/index.html web/dist/docs/index.html
+          cp openapi.yaml web/dist/docs/openapi.yaml
+
+      # Настраиваем и публикуем Pages
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: 'public/docs'
+          path: 'web/dist'
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        

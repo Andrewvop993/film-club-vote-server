@@ -37,13 +37,16 @@ export function buildApp({ store = createStore() } = {}) {
         if (error instanceof ConflictError) {
             return reply.code(409).send({ error: error.message });
         }
-        // Ошибки валидации схем Fastify (неверные типы, диапазоны и т.д.)
         if (error.validation) {
             return reply.code(400).send({
                 error: 'Ошибка валидации',
                 details: error.validation.map((v) => v.message),
             });
         }
+
+        // ВРЕМЕННАЯ СТРОКА ДЛЯ ОТЛАДКИ:
+        console.error('ПОЙМАНА ОШИБКА 500:', error);
+
         return reply.code(500).send({ error: 'Внутренняя ошибка сервера' });
     });
 
