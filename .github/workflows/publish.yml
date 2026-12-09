@@ -57,12 +57,9 @@ jobs:
           push: true
           tags: ghcr.io/andrewvop993/film-club-vote-server:latest
 
-  deploy-pages:
+  build-pages:
     needs: test
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       
@@ -81,14 +78,21 @@ jobs:
           cp public/docs/index.html web/dist/docs/index.html
           cp openapi.yaml web/dist/docs/openapi.yaml
 
-      # Настраиваем и публикуем Pages
+      # Настраиваем и загружаем артефакт
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: 'web/dist'
+
+  deploy-pages:
+    needs: build-pages
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-        
