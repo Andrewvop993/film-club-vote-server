@@ -7,10 +7,13 @@ import sessionsRoutes from './routes/sessions.js';
 import filmsRoutes from './routes/films.js';
 import votesRoutes from './routes/votes.js';
 
-export function buildApp({ store = createStore() } = {}) {
+export function buildApp({ store = createStore(), isTest = false } = {}) {
     const app = Fastify({ logger: false });
 
-    app.register(cors, { origin: true });
+    // Регистрируем CORS только если это не тесты
+    if (!isTest) {
+        app.register(cors, { origin: true });
+    }
 
     app.register(swagger, {
         openapi: {
@@ -43,17 +46,12 @@ export function buildApp({ store = createStore() } = {}) {
                 details: error.validation.map((v) => v.message),
             });
         }
-
-        // ВРЕМЕННАЯ СТРОКА ДЛЯ ОТЛАДКИ:
-        console.error('ПОЙМАНА ОШИБКА 500:', error);
-
         return reply.code(500).send({ error: 'Внутренняя ошибка сервера' });
     });
 
     app.register(sessionsRoutes);
     app.register(filmsRoutes);
     app.register(votesRoutes);
-    app.register(cors, { origin: true });
 
     return app;
 }

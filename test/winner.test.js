@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { buildApp } from '../src/app.js';
 
 async function setupWithFilms() {
-    const app = buildApp();
+    const app = buildApp({ isTest: true });
     await app.ready();
     await app.inject({ method: 'POST', url: '/sessions', payload: { title: 'S' } });
     await app.inject({ method: 'POST', url: '/sessions/1/films', payload: { title: 'A' } });

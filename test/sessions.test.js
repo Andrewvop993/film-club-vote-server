@@ -5,7 +5,7 @@ describe('sessions routes', () => {
     let app;
 
     beforeEach(async () => {
-        app = buildApp();
+        app = buildApp({ isTest: true });
         await app.ready();
     });
 
