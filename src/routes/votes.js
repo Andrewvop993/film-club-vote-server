@@ -27,7 +27,7 @@ export default async function votesRoutes(app) {
     app.post('/sessions/:id/films/:filmId/rate', {
         schema: {
             tags: ['votes'],
-            summary: 'Поставить анонимную оценку фильму (1–5)',
+            summary: 'Поставить анонимную оценку фильму (1–10)',
             params: {
                 type: 'object',
                 required: ['id', 'filmId'],
